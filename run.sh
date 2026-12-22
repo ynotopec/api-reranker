@@ -72,7 +72,13 @@ if [[ -n "$SERVED_MODEL_NAME" || -n "$MODEL_ALIAS" ]]; then
 fi
 
 if [[ -n "$API_KEY" ]]; then
-  ARGS+=(--api-key "$API_KEY")
+  # La clé est transmise par variable d'environnement (VLLM_API_KEY) et NON par
+  # --api-key : argv est lisible par tous les utilisateurs (ps -ef,
+  # /proc/<pid>/cmdline) alors que /proc/<pid>/environ ne l'est que par le
+  # propriétaire du processus et root. vLLM lit nativement VLLM_API_KEY
+  # (--api-key en CLI gardant la priorité).
+  export VLLM_API_KEY="$API_KEY"
+  unset API_KEY
 fi
 
 if [[ "${ENFORCE_EAGER:-1}" == "1" ]]; then
