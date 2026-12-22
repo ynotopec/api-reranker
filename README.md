@@ -88,6 +88,23 @@ curl -s http://127.0.0.1:8000/score \
   }' | jq
 ```
 
+## Sécurité de la clé API
+
+`API_KEY` (dans `.env`) est transmise à vLLM via la variable d'environnement
+`VLLM_API_KEY`, jamais via l'option `--api-key` : la ligne de commande d'un
+processus est lisible par tous les utilisateurs (`ps -ef`,
+`/proc/<pid>/cmdline`), alors que son environnement (`/proc/<pid>/environ`)
+ne l'est que par son propriétaire et root.
+
+Deux réserves connues :
+
+- une clé déjà exposée dans `ps -ef` sur une machine multi-utilisateurs doit
+  être considérée comme compromise : à rotationner après la mise à jour ;
+- selon la documentation vLLM, la clé ne protège que les préfixes `/v1`,
+  `/v2`, `/inference` et `/cohere` ; `/invocations` reste sans
+  authentification. Binder le service sur une IP interne (comme ici
+  `10.0.1.1`) ou passer par un reverse proxy reste recommandé.
+
 ## Python, dépendances Transformers et cache Hugging Face
 
 `install.sh` crée le venv avec Python 3.12 par défaut :
