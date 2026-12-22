@@ -96,7 +96,14 @@ curl -s http://127.0.0.1:8000/score \
 uv venv "$VENV_DIR" --python 3.12
 ```
 
-Pour éviter l’erreur `huggingface-hub>=0.34.0,<1.0 is required ... but found huggingface-hub==1.26.0`, le script installe `huggingface-hub[cli]>=0.34.0,<1.0`, compatible avec `transformers`.
+`vllm 0.19.1` installe `transformers` 5.x, qui exige `huggingface-hub>=2.4.0,<3.0`
+(et importe `ResolvedRevision`, présent uniquement depuis hub 2.x). Le script installe
+donc `huggingface-hub>=2.4.0,<3.0`. L'ancienne épingle `>=0.34.0,<1.0` rétrogradait
+hub à `0.36.2` et cassait l'installation avec :
+`ImportError: cannot import name 'ResolvedRevision' from 'huggingface_hub'`.
+
+La CLI `hf` est fournie par le package de base depuis hub 2.x : l'extra `[cli]`
+a disparu et n'est plus installé.
 
 `run.sh` ne force plus de cache Hugging Face local au projet. Sans variable `HF_HOME` ou `HUGGINGFACE_HUB_CACHE`, Hugging Face utilise son répertoire par défaut :
 

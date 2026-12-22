@@ -8,7 +8,11 @@ VENV_DIR="${VENV_DIR:-$HOME/venv/$PROJECT_NAME}"
 VLLM_VERSION="${VLLM_VERSION:-0.19.1}"
 CUDA_VERSION="${CUDA_VERSION:-130}"
 PYTHON_VERSION="${PYTHON_VERSION:-3.12}"
-HUGGINGFACE_HUB_VERSION_SPEC="${HUGGINGFACE_HUB_VERSION_SPEC:-huggingface-hub[cli]>=0.34.0,<1.0}"
+# vllm 0.19.1 installe transformers >=4.56 (>=5.6 en pratique) ; transformers 5.x
+# exige huggingface-hub >=2.4.0,<3.0 (ResolvedRevision et la CLI `hf` sont dans le
+# package de base ; l'extra [cli] n'existe plus en 2.x). Une épingle <1.0 rétrograde
+# hub sous ce minimum et casse `import transformers` (ImportError: ResolvedRevision).
+HUGGINGFACE_HUB_VERSION_SPEC="${HUGGINGFACE_HUB_VERSION_SPEC:-huggingface-hub>=2.4.0,<3.0}"
 
 echo "==> Project:      $PROJECT_DIR"
 echo "==> Project name: $PROJECT_NAME"
